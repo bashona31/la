@@ -1,0 +1,159 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+@layer base {
+  :root {
+    --background: 255 255 255;
+    --foreground: 10 10 15;
+    --card: 255 255 255;
+    --card-foreground: 10 10 15;
+    --primary: 92 124 250;
+    --primary-foreground: 255 255 255;
+    --secondary: 241 243 245;
+    --secondary-foreground: 33 37 41;
+    --muted: 241 243 245;
+    --muted-foreground: 134 142 150;
+    --accent: 240 101 149;
+    --accent-foreground: 255 255 255;
+    --border: 233 236 239;
+    --ring: 92 124 250;
+  }
+
+  .dark {
+    --background: 10 10 15;
+    --foreground: 248 249 250;
+    --card: 20 20 30;
+    --card-foreground: 248 249 250;
+    --primary: 92 124 250;
+    --primary-foreground: 255 255 255;
+    --secondary: 30 30 45;
+    --secondary-foreground: 248 249 250;
+    --muted: 30 30 45;
+    --muted-foreground: 173 181 189;
+    --accent: 240 101 149;
+    --accent-foreground: 255 255 255;
+    --border: 52 58 64;
+    --ring: 92 124 250;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-white dark:bg-dark-950 text-dark-900 dark:text-dark-50;
+    font-feature-settings: 'rlig' 1, 'calt' 1;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply backdrop-blur-xl bg-white/10 dark:bg-white/5 border border-white/20 dark:border-white/10;
+  }
+
+  .glass-card {
+    @apply backdrop-blur-xl bg-white/80 dark:bg-dark-900/80 border border-white/20 dark:border-dark-700/50 shadow-glass-sm;
+  }
+
+  .glass-strong {
+    @apply backdrop-blur-2xl bg-white/90 dark:bg-dark-900/90 border border-white/30 dark:border-dark-700/60;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary-500 via-primary-400 to-accent-500 bg-clip-text text-transparent;
+  }
+
+  .gradient-border {
+    @apply relative;
+    background: linear-gradient(var(--bg-color, white), var(--bg-color, white)) padding-box,
+                linear-gradient(135deg, #5c7cfa, #f06595) border-box;
+    border: 2px solid transparent;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-xl font-semibold text-white
+           bg-gradient-to-r from-primary-600 to-primary-500 
+           hover:from-primary-500 hover:to-primary-400
+           shadow-lg shadow-primary-500/25 hover:shadow-primary-500/40
+           transition-all duration-300 hover:scale-105 active:scale-95;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-xl font-semibold
+           bg-dark-100 dark:bg-dark-800 text-dark-900 dark:text-dark-100
+           hover:bg-dark-200 dark:hover:bg-dark-700
+           border border-dark-200 dark:border-dark-700
+           transition-all duration-300 hover:scale-105 active:scale-95;
+  }
+
+  .btn-accent {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-xl font-semibold text-white
+           bg-gradient-to-r from-accent-600 to-accent-500
+           hover:from-accent-500 hover:to-accent-400
+           shadow-lg shadow-accent-500/25 hover:shadow-accent-500/40
+           transition-all duration-300 hover:scale-105 active:scale-95;
+  }
+
+  .card-hover {
+    @apply transition-all duration-300 hover:shadow-xl hover:-translate-y-1;
+  }
+
+  .section-padding {
+    @apply px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24;
+  }
+
+  .container-max {
+    @apply max-w-7xl mx-auto;
+  }
+
+  .animate-in {
+    animation: slideUp 0.5s ease-out forwards;
+  }
+
+  /* Custom scrollbar */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    @apply bg-dark-300 dark:bg-dark-600 rounded-full;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    @apply bg-dark-400 dark:bg-dark-500;
+  }
+
+  /* Checkerboard pattern for transparent bg */
+  .checkerboard {
+    background-image: 
+      linear-gradient(45deg, #e0e0e0 25%, transparent 25%),
+      linear-gradient(-45deg, #e0e0e0 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e0e0e0 75%),
+      linear-gradient(-45deg, transparent 75%, #e0e0e0 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+  }
+}
+
+/* Smooth page transitions */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Selection color */
+::selection {
+  @apply bg-primary-500/20 text-primary-900 dark:text-primary-100;
+}

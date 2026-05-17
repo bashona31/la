@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String         @id @default(cuid())
+  email             String         @unique
+  name              String?
+  avatar            String?
+  firebaseUid       String         @unique
+  stripeCustomerId  String?        @unique
+  plan              Plan           @default(FREE)
+  credits           Int            @default(5)
+  totalProcessed    Int            @default(0)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  subscription      Subscription?
+  images            ProcessedImage[]
+  apiKeys           ApiKey[]
+  downloads         Download[]
+
+  @@index([email])
+  @@index([firebaseUid])
+  @@index([stripeCustomerId])
+}
+
+model Subscription {
+  id                    String             @id @default(cuid())
+  userId                String             @unique
+  stripeSubscriptionId  String             @unique
+  stripePriceId         String
+  plan                  Plan
+  status                SubscriptionStatus @default(ACTIVE)
+  currentPeriodStart    DateTime
+  currentPeriodEnd      DateTime
+  cancelAtPeriodEnd     Boolean            @default(false)
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  user                  User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([stripeSubscriptionId])
+  @@index([userId])
+}
+
+model ProcessedImage {
+  id              String          @id @default(cuid())
+  userId          String
+  originalUrl     String
+  processedUrl    String?
+  thumbnailUrl    String?
+  fileName        String
+  fileSize        Int
+  width           Int?
+  height          Int?
+  backgroundType  BackgroundType  @default(TRANSPARENT)
+  backgroundColor String?
+  status          ProcessingStatus @default(PROCESSING)
+  creditsUsed     Int             @default(1)
+  processingTime  Int?            // milliseconds
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  downloads       Download[]
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([status])
+}
+
+model ApiKey {
+  id            String    @id @default(cuid())
+  userId        String
+  name          String
+  key           String    @unique
+  hashedKey     String
+  lastUsed      DateTime?
+  requestCount  Int       @default(0)
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([key])
+  @@index([userId])
+  @@index([hashedKey])
+}
+
+model Download {
+  id          String   @id @default(cuid())
+  userId      String
+  imageId     String
+  format      String   @default("png")
+  quality     String   @default("standard")
+  fileSize    Int?
+  createdAt   DateTime @default(now())
+
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  image       ProcessedImage @relation(fields: [imageId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([imageId])
+}
+
+model CreditTransaction {
+  id          String          @id @default(cuid())
+  userId      String
+  amount      Int             // positive for additions, negative for usage
+  type        TransactionType
+  description String?
+  balance     Int             // balance after transaction
+  createdAt   DateTime        @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model ReferralCode {
+  id          String   @id @default(cuid())
+  userId      String
+  code        String   @unique
+  uses        Int      @default(0)
+  maxUses     Int      @default(100)
+  bonusCredits Int     @default(10)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@index([code])
+  @@index([userId])
+}
+
+// Enums
+enum Plan {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELED
+  PAST_DUE
+  TRIALING
+  INCOMPLETE
+}
+
+enum BackgroundType {
+  TRANSPARENT
+  SOLID
+  GRADIENT
+  CUSTOM
+  BLUR
+}
+
+enum ProcessingStatus {
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum TransactionType {
+  MONTHLY_REFILL
+  PURCHASE
+  USAGE
+  BONUS
+  REFERRAL
+  REFUND
+}
